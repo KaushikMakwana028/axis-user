@@ -19,12 +19,15 @@ const ToolShell = ({ title, subtitle, crumb, children }) => (
           </>
         )}
       </div>
-      <div className="catalog-header">
-        <div>
-          <h1 className="catalog-title">{title}</h1>
-          {subtitle && <p className="catalog-subtitle">{subtitle}</p>}
+
+      <div className="tool-page-header">
+        <div className="tool-page-badge">
+          <span className="tool-badge-sparkle">⚡</span> Interactive Laser Cut Tool
         </div>
+        <h1 className="tool-page-title">{title}</h1>
+        {subtitle && <p className="tool-page-subtitle">{subtitle}</p>}
       </div>
+
       {children}
     </main>
     <Footer />

@@ -1,13 +1,16 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 
 const Footer = () => {
+  const location = useLocation();
   const { categories } = useSelector((state) => state.category);
   const { fileTypes } = useSelector((state) => state.fileType);
 
+  const isHome = location.pathname === '/';
+
   return (
-    <footer className="footer">
+    <footer className={`footer ${!isHome ? 'mobile-hidden-footer' : ''}`}>
       <div className="footer-container">
         <div className="footer-grid">
           {/* Col 1: Brand Info */}

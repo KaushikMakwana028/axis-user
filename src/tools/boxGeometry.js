@@ -10,7 +10,7 @@
  */
 
 const PRIORITY = { plate: 3, fb: 2, side: 1 };
-const GAP = 0.2; // lid clearance (mm)
+// const GAP = 0.2; // lid clearance (mm)
 
 export const DEFAULT_BOX = { width: 200, height: 100, depth: 150, thickness: 3, tab: 20 };
 

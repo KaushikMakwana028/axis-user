@@ -77,6 +77,9 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
     mount.appendChild(renderer.domElement);
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0xe8dccf, 0.85));
@@ -109,14 +112,17 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     controls.minPolarAngle = 0.01;
     controls.maxPolarAngle = Math.PI - 0.01;
 
+    let resizeRaf = null;
     const resize = () => {
-      const w = mount.clientWidth || 1;
-      const h = mount.clientHeight || 1;
-      renderer.setSize(w, h, false);
-      renderer.domElement.style.width = '100%';
-      renderer.domElement.style.height = '100%';
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        if (!mount) return;
+        const w = mount.clientWidth || 1;
+        const h = mount.clientHeight || 1;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      });
     };
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
@@ -133,6 +139,7 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     three.current = { scene, camera, renderer, controls, group, ground, sun, maxDim: 0 };
 
     return () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
@@ -166,7 +173,7 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     t.sun.shadow.normalBias = Math.max(0.5, maxDim * 0.004);
 
     if (!t.maxDim) {
-      t.camera.position.set(maxDim * 1.5, maxDim * 1.15, maxDim * 1.9);
+      t.camera.position.set(maxDim * 0.95, maxDim * 0.72, maxDim * 1.18);
       t.controls.target.set(0, 0, 0);
     } else if (Math.abs(t.maxDim - maxDim) > 0.001) {
       const k = maxDim / t.maxDim;
@@ -175,8 +182,8 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     t.maxDim = maxDim;
     t.camera.far = maxDim * 40;
     t.camera.updateProjectionMatrix();
-    t.controls.minDistance = maxDim * 0.5;
-    t.controls.maxDistance = maxDim * 10;
+    t.controls.minDistance = maxDim * 0.3;
+    t.controls.maxDistance = maxDim * 8;
   }, [box, color]);
 
   // Explode amount (cheap, no rebuild)
@@ -195,7 +202,7 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     const t = three.current;
     if (!t.camera || !resetKey) return;
     const d = t.maxDim;
-    t.camera.position.set(d * 1.5, d * 1.15, d * 1.9);
+    t.camera.position.set(d * 0.95, d * 0.72, d * 1.18);
     t.controls.target.set(0, 0, 0);
   }, [resetKey]);
 

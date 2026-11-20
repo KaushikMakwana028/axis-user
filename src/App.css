@@ -1026,56 +1026,75 @@ html, body {
 
 .hero-search-box {
   position: relative;
-  max-width: 700px;
-  margin: 0 auto 24px;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto 22px;
   display: flex;
   align-items: center;
   box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
   border-radius: var(--radius-full);
   background: #ffffff;
+  border: 1.5px solid var(--border);
+  transition: var(--transition);
+}
+
+.hero-search-box:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 8px 30px rgba(255, 107, 53, 0.16);
 }
 
 .hero-search-icon {
   position: absolute;
   left: 20px;
   font-size: 18px;
-  opacity: 0.5;
+  opacity: 0.55;
   pointer-events: none;
+  z-index: 2;
 }
 
 .hero-search-box input {
   width: 100%;
-  padding: 16px 140px 16px 52px;
+  height: 54px;
+  padding: 0 145px 0 52px;
   border-radius: var(--radius-full);
-  border: 2px solid transparent;
+  border: none;
+  background: transparent;
   font-size: 14.5px;
   font-family: inherit;
+  color: var(--text-dark);
   outline: none;
   transition: var(--transition);
 }
 
-.hero-search-box input:focus {
-  border-color: var(--primary);
-}
-
 .hero-search-submit {
   position: absolute;
-  right: 6px;
+  right: 5px;
+  top: 5px;
+  bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--primary-gradient);
   color: #ffffff;
-  padding: 11px 24px;
+  padding: 0 24px;
   border-radius: var(--radius-full);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35);
   transition: var(--transition);
+  white-space: nowrap;
+}
+
+.hero-search-submit:hover {
+  background: linear-gradient(135deg, #fa5619 0%, #ff7b42 100%);
+  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.45);
 }
 
 .hero-search-box .search-clear-btn {
   position: absolute;
-  right: 142px;
+  right: 148px;
   background: none;
   border: none;
   color: var(--text-muted);
@@ -1096,75 +1115,136 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 32px;
+  gap: 12px;
+  margin-bottom: 30px;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .format-filter-label {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hero-format-scroll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.hero-format-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .format-pill-btn {
   background: #ffffff;
-  border: 1px solid var(--border);
-  padding: 6px 14px;
+  border: 1.5px solid var(--border);
+  padding: 6px 16px;
   border-radius: var(--radius-full);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--text-body);
   cursor: pointer;
   transition: var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .format-pill-btn:hover {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-dark);
+  transform: translateY(-1px);
 }
 
 .format-pill-btn.active {
-  background: var(--primary);
+  background: var(--primary-gradient);
   color: #ffffff;
-  border-color: var(--primary);
+  border-color: transparent;
+  box-shadow: 0 3px 10px rgba(255, 107, 53, 0.35);
 }
 
-.hero-stats {
+/* Modern Hero Stats Grid (Counts) */
+.hero-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  max-width: 880px;
+  margin: 32px auto 0;
+  width: 100%;
+}
+
+.hero-stat-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  padding: 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition: var(--transition);
+}
+
+.hero-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 107, 53, 0.35);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.stat-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
-  flex-wrap: wrap;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
+  font-size: 20px;
+  flex-shrink: 0;
 }
 
-.hero-stat {
+.stat-card-text {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 2px;
+  text-align: left;
 }
 
-.hero-stat strong {
-  font-size: 22px;
+.stat-card-value {
+  font-size: 20px;
   font-weight: 800;
   color: var(--text-dark);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-.hero-stat span {
-  font-size: 11.5px;
-  font-weight: 500;
+.stat-card-label {
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-.hero-stat-sep {
-  width: 1px;
-  height: 28px;
-  background: var(--border);
+.stat-card-highlight {
+  border-color: rgba(255, 107, 53, 0.3);
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf7 100%);
+}
+
+.stat-card-highlight .stat-card-value {
+  color: var(--primary-dark);
 }
 
 /* ==========================================================================
@@ -2701,26 +2781,76 @@ html, body {
     margin-bottom: 20px;
   }
 
+  .hero-search-box {
+    margin-bottom: 16px;
+  }
+
   .hero-search-box input {
-    padding: 12px 100px 12px 42px;
+    height: 48px;
+    padding: 0 110px 0 40px;
     font-size: 13px;
   }
 
   .hero-search-submit {
-    padding: 8px 16px;
+    right: 4px;
+    top: 4px;
+    bottom: 4px;
+    padding: 0 16px;
     font-size: 12.5px;
   }
 
-  .hero-stats {
-    gap: 16px;
+  .hero-search-box .search-clear-btn {
+    right: 115px;
   }
 
-  .hero-stat strong {
-    font-size: 18px;
+  .hero-format-filters {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 22px;
+    width: 100%;
   }
 
-  .hero-stat span {
-    font-size: 10.5px;
+  .format-filter-label {
+    font-size: 11.5px;
+    padding-left: 2px;
+  }
+
+  .hero-format-scroll {
+    width: 100%;
+    padding: 2px 2px 6px;
+  }
+
+  .format-pill-btn {
+    padding: 6px 13px;
+    font-size: 12px;
+  }
+
+  /* 2x2 Clean Balanced Stats Grid on Mobile */
+  .hero-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .hero-stat-card {
+    padding: 12px 10px;
+    gap: 10px;
+  }
+
+  .stat-card-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+    border-radius: 10px;
+  }
+
+  .stat-card-value {
+    font-size: 17px;
+  }
+
+  .stat-card-label {
+    font-size: 10px;
   }
 
   /* Product details mobile fixes */
@@ -2848,3 +2978,122 @@ html, body {
   white-space: nowrap;
   border-width: 0;
 }
+/* ==========================================================================
+   MOBILE BOTTOM NAVIGATION BAR & FOOTER RULES
+   ========================================================================== */
+
+/* Desktop: Bottom navigation is hidden */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Mobile: Bottom navigation is visible, footer conditionally hidden */
+@media (max-width: 768px) {
+  /* Remove white bottom gap: do not add padding to App or app-container */
+  .app-container,
+  .App {
+    padding-bottom: 0 !important;
+  }
+
+  /* When footer is shown on Home page, extend its dark background seamlessly behind the bottom bar */
+  .footer {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* When footer is hidden on other pages, ensure main-content has bottom padding */
+  .main-content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Footer rule: Only show on Home page on mobile; hide on all other pages */
+  .footer.mobile-hidden-footer {
+    display: none !important;
+  }
+
+  /* Fixed Mobile Bottom Bar */
+  .mobile-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px max(6px, env(safe-area-inset-bottom, 6px));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.07);
+    z-index: 1000;
+  }
+
+  .bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    color: var(--text-muted);
+    text-decoration: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bottom-nav-item:hover {
+    color: var(--text-dark);
+  }
+
+  .bottom-nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    transition: transform 0.18s ease, color 0.18s ease;
+  }
+
+  .bottom-nav-icon svg {
+    display: block;
+    transition: stroke 0.18s ease, transform 0.18s ease;
+  }
+
+  .bottom-nav-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    transition: color 0.18s ease, font-weight 0.18s ease;
+  }
+
+  /* Active Tab */
+  .bottom-nav-item.active {
+    color: var(--primary);
+  }
+
+  .bottom-nav-item.active .bottom-nav-icon {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .bottom-nav-item.active .bottom-nav-icon svg {
+    stroke: var(--primary);
+    stroke-width: 2.4;
+  }
+
+  .bottom-nav-item.active .bottom-nav-label {
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+}
+

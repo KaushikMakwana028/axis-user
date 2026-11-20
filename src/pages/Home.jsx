@@ -58,50 +58,70 @@ const Home = () => {
             inputClassName="hero-search-input"
             buttonClassName="hero-search-submit"
             iconClassName="hero-search-icon"
-            placeholder="Search design files, e.g. wall decor, cartoon duck, 3D puzzle..."
+            placeholder="Search design files, e.g. wall decor, 3D puzzle, box..."
             buttonText="Find Designs"
           />
 
           {/* File Format Quick Filter Pills */}
           <div className="hero-format-filters">
             <span className="format-filter-label">Popular Formats:</span>
-            <button
-              className={`format-pill-btn ${activeFormatId === null ? 'active' : ''}`}
-              onClick={() => handleFormatClick(null)}
-            >
-              All Formats
-            </button>
-            {fileTypes.map((ft) => (
+            <div className="hero-format-scroll">
               <button
-                key={ft.id}
-                className={`format-pill-btn ${activeFormatId === ft.id ? 'active' : ''}`}
-                onClick={() => handleFormatClick(ft.id)}
+                className={`format-pill-btn ${activeFormatId === null ? 'active' : ''}`}
+                onClick={() => handleFormatClick(null)}
               >
-                {ft.extension?.replace('.', '').toUpperCase()}
+                All Formats
               </button>
-            ))}
+              {fileTypes.map((ft) => (
+                <button
+                  key={ft.id}
+                  className={`format-pill-btn ${activeFormatId === ft.id ? 'active' : ''}`}
+                  onClick={() => handleFormatClick(ft.id)}
+                >
+                  {ft.extension?.replace('.', '').toUpperCase()}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Live Stats */}
-          <div className="hero-stats">
-            <div className="hero-stat">
-              <strong>{totalProducts > 0 ? `${totalProducts}+` : 'Browse'}</strong>
-              <span>Ready Designs</span>
+          {/* Live Stats Modern Grid */}
+          <div className="hero-stats-grid">
+            <div className="hero-stat-card">
+              <span className="stat-card-icon">🎨</span>
+              <div className="stat-card-text">
+                <strong className="stat-card-value">
+                  {totalProducts > 0 ? `${totalProducts}+` : 'Browse'}
+                </strong>
+                <span className="stat-card-label">Ready Designs</span>
+              </div>
             </div>
-            <div className="hero-stat-sep" />
-            <div className="hero-stat">
-              <strong>{categories.length > 0 ? `${categories.length}+` : '0'}</strong>
-              <span>Categories</span>
+
+            <div className="hero-stat-card">
+              <span className="stat-card-icon">📁</span>
+              <div className="stat-card-text">
+                <strong className="stat-card-value">
+                  {categories.length > 0 ? `${categories.length}+` : '0'}
+                </strong>
+                <span className="stat-card-label">Categories</span>
+              </div>
             </div>
-            <div className="hero-stat-sep" />
-            <div className="hero-stat">
-              <strong>{fileTypes.length > 0 ? `${fileTypes.length}` : '6+'}</strong>
-              <span>File Formats</span>
+
+            <div className="hero-stat-card">
+              <span className="stat-card-icon">⚙️</span>
+              <div className="stat-card-text">
+                <strong className="stat-card-value">
+                  {fileTypes.length > 0 ? `${fileTypes.length}` : '8'}
+                </strong>
+                <span className="stat-card-label">File Formats</span>
+              </div>
             </div>
-            <div className="hero-stat-sep" />
-            <div className="hero-stat">
-              <strong>100%</strong>
-              <span>Free Download</span>
+
+            <div className="hero-stat-card stat-card-highlight">
+              <span className="stat-card-icon">⚡</span>
+              <div className="stat-card-text">
+                <strong className="stat-card-value">100%</strong>
+                <span className="stat-card-label">Free Download</span>
+              </div>
             </div>
           </div>
         </div>

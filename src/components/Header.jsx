@@ -5,18 +5,19 @@ import { TOOLS } from '../tools/toolsList';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCategories } from '../redux/categorySlice';
 import { fetchSubcategories } from '../redux/subcategorySlice';
+import { useSidebar } from '../contexts/SidebarContext';
 import SearchAutocomplete from './SearchAutocomplete';
 
 const Header = () => {
   const location = useLocation();
   const dispatch = useDispatch();
+  const { mobileMenuOpen, setMobileMenuOpen, openMobileMenu } = useSidebar();
 
   const { categories } = useSelector((state) => state.category);
   const { subcategories } = useSelector((state) => state.subcategory);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileExpandedCatId, setMobileExpandedCatId] = useState(null);
 
   // Load categories and subcategories if not loaded
@@ -53,7 +54,7 @@ const Header = () => {
   useEffect(() => {
     setActiveDropdownId(null);
     setMobileMenuOpen(false);
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, setMobileMenuOpen]);
 
   // Lock body scroll on mobile menu open
   useEffect(() => {
@@ -225,7 +226,7 @@ const Header = () => {
         <div className="header-top">
           <button
             className="hamburger-btn"
-            onClick={() => setMobileMenuOpen(true)}
+            onClick={openMobileMenu}
             aria-label="Open menu"
           >
             <span />
