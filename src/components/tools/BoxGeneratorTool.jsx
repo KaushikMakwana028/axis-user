@@ -1,32 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import ToolShell from './ToolShell';
 import Box3DViewer from './Box3DViewer';
+import MaterialColorPicker, { MATERIAL_SWATCHES } from './MaterialColorPicker';
 import { NumberField, DownloadButtons } from './ToolFields';
 import { buildBox, layoutPanels, layoutPolylines, DEFAULT_BOX } from '../../tools/boxGeometry';
 import { polylinesToSvg, polylinesToDxf, downloadText } from '../../tools/exporters';
-
-const SWATCHES = [
-  '#d6ccb1', // Natural light birch wood (default)
-  '#c5833f', // Warm cherry wood
-  '#7c6862', // Dark walnut
-  '#a3ab84', // Olive tinted ply
-  '#f8d5c4', // Light maple
-  '#eff2f2', // Frosted white acrylic
-  '#131417', // Matte black acrylic
-  '#374047', // Charcoal grey
-  '#5f6e78', // Slate grey
-  '#97a1a7', // Light steel
-  '#cb304a', // Crimson acrylic
-  '#d85f52', // Terracotta
-  '#fc9736', // Tangerine
-  '#f7bd69', // Amber yellow
-  '#a4d09c', // Mint green
-  '#4c8a67', // Forest green
-  '#3dcbbe', // Turquoise
-  '#25608a', // Ocean blue
-  '#75c8c6', // Pastel cyan
-  '#fed7c8', // Soft peach
-];
 
 const BoxGeneratorTool = ({ withLid = false }) => {
   const [form, setForm] = useState({
@@ -37,7 +15,8 @@ const BoxGeneratorTool = ({ withLid = false }) => {
     tab: String(DEFAULT_BOX.tab),
   });
   const [view, setView] = useState('3d');
-  const [color, setColor] = useState(SWATCHES[0]); // Default natural wood
+  const [color, setColor] = useState(MATERIAL_SWATCHES[0].hex);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [explode, setExplode] = useState(0);
   const [resetKey, setResetKey] = useState(0);
 
@@ -73,7 +52,10 @@ const BoxGeneratorTool = ({ withLid = false }) => {
       thickness: String(DEFAULT_BOX.thickness),
       tab: String(DEFAULT_BOX.tab),
     });
+    setColor(MATERIAL_SWATCHES[0].hex);
+    setPickerOpen(false);
     setExplode(0);
+    setView('3d');
     setResetKey((k) => k + 1);
   };
 
@@ -267,28 +249,12 @@ const BoxGeneratorTool = ({ withLid = false }) => {
           </div>
 
           {/* Material & Colour Finish Palette */}
-          <div className="tool-swatches-wrapper">
-            <div className="tool-swatches-header">
-              <span className="swatches-title">Material Finish &amp; Color</span>
-              <span className="swatches-count">Tap to preview</span>
-            </div>
-            <div className="tool-swatches-scroll" role="radiogroup" aria-label="Material colour (3D preview only)">
-              {SWATCHES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={color === c}
-                  aria-label={`Colour ${c}`}
-                  className={`tool-swatch-chip ${color === c ? 'active' : ''}`}
-                  style={{ backgroundColor: c }}
-                  onClick={() => setColor(c)}
-                >
-                  {color === c && <span className="swatch-check">✓</span>}
-                </button>
-              ))}
-            </div>
-          </div>
+          <MaterialColorPicker
+            color={color}
+            onChange={setColor}
+            pickerOpen={pickerOpen}
+            onTogglePicker={() => setPickerOpen((o) => !o)}
+          />
         </section>
       </div>
     </ToolShell>

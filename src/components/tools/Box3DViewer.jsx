@@ -60,6 +60,26 @@ const disposeGroup = (group) => {
   while (group.children.length) group.remove(group.children[0]);
 };
 
+const fitCamera = (dims, camera, controls) => {
+  const { width: W, height: H, depth: D } = dims;
+  const maxDim = Math.max(W, H, D);
+  const radius = 0.5 * Math.sqrt(W * W + H * H + D * D);
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const aspect = Math.max(0.4, camera.aspect || 1);
+  const tanHalfV = Math.tan(fovRad / 2);
+  const tanHalfH = tanHalfV * aspect;
+  const padding = 1.12;
+  const dist = Math.max((radius * padding) / tanHalfV, (radius * padding) / tanHalfH);
+  const dir = new THREE.Vector3(0.95, 0.72, 1.18).normalize();
+  camera.position.copy(dir.multiplyScalar(dist));
+  camera.zoom = 1;
+  controls.target.set(0, 0, 0);
+  camera.far = Math.max(maxDim * 40, dist * 10);
+  camera.updateProjectionMatrix();
+  controls.saveState();
+  controls.reset();
+};
+
 /**
  * Three.js viewer. `box` is the output of buildBox().
  * `explode` 0..1 spreads the panels apart, `resetKey` re-centres the camera.
@@ -113,20 +133,21 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     controls.maxPolarAngle = Math.PI - 0.01;
 
     let resizeRaf = null;
+    const applyResize = () => {
+      if (!mount) return;
+      const w = mount.clientWidth || 1;
+      const h = mount.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
     const resize = () => {
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => {
-        if (!mount) return;
-        const w = mount.clientWidth || 1;
-        const h = mount.clientHeight || 1;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      });
+      resizeRaf = requestAnimationFrame(applyResize);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
-    resize();
+    applyResize();
 
     let raf;
     const loop = () => {
@@ -173,14 +194,14 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
     t.sun.shadow.normalBias = Math.max(0.5, maxDim * 0.004);
 
     if (!t.maxDim) {
-      t.camera.position.set(maxDim * 0.95, maxDim * 0.72, maxDim * 1.18);
-      t.controls.target.set(0, 0, 0);
+      fitCamera(box.dims, t.camera, t.controls);
     } else if (Math.abs(t.maxDim - maxDim) > 0.001) {
       const k = maxDim / t.maxDim;
       t.camera.position.multiplyScalar(k);
     }
+    t.dims = box.dims;
     t.maxDim = maxDim;
-    t.camera.far = maxDim * 40;
+    t.camera.far = Math.max(maxDim * 40, t.camera.position.length() * 10);
     t.camera.updateProjectionMatrix();
     t.controls.minDistance = maxDim * 0.3;
     t.controls.maxDistance = maxDim * 8;
@@ -200,10 +221,8 @@ const Box3DViewer = ({ box, color = '#c9a26d', explode = 0, resetKey = 0 }) => {
   // Reset camera
   useEffect(() => {
     const t = three.current;
-    if (!t.camera || !resetKey) return;
-    const d = t.maxDim;
-    t.camera.position.set(d * 0.95, d * 0.72, d * 1.18);
-    t.controls.target.set(0, 0, 0);
+    if (!t.camera || !resetKey || !t.dims) return;
+    fitCamera(t.dims, t.camera, t.controls);
   }, [resetKey]);
 
   return <div className="tool-3d-canvas" ref={mountRef} />;

@@ -1,14 +1,25 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ToolShell from './ToolShell';
 import { NumberField, CheckField, DownloadButtons } from './ToolFields';
 import { buildRuler, DEFAULT_RULER } from '../../tools/rulerGeometry';
 import { polylinesToSvg, polylinesToDxf, downloadText } from '../../tools/exporters';
+
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 8;
+const clampZoom = (z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
 const RulerGeneratorTool = () => {
   const [width, setWidth] = useState(String(DEFAULT_RULER.width));
   const [height, setHeight] = useState(String(DEFAULT_RULER.height));
   const [mm, setMm] = useState(DEFAULT_RULER.mm);
   const [inch, setInch] = useState(DEFAULT_RULER.inch);
+  const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
+
+  const stageRef = useRef(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const pointersRef = useRef(new Map());
+  const gestureRef = useRef(null);
 
   const ruler = useMemo(() => buildRuler({ width, height, mm, inch }), [width, height, mm, inch]);
   const extra = { lines: ruler.lines, texts: ruler.texts, rect: { w: ruler.width, h: ruler.height } };
@@ -21,11 +32,121 @@ const RulerGeneratorTool = () => {
 
   const pad = Math.max(ruler.width, ruler.height) * 0.02;
 
+  const resetZoom = () => setView({ zoom: 1, x: 0, y: 0 });
+
+  const zoomBy = (factor) => {
+    setView((prev) => {
+      const nextZoom = clampZoom(prev.zoom * factor);
+      const ratio = nextZoom / prev.zoom;
+      return {
+        zoom: nextZoom,
+        x: prev.x * ratio,
+        y: prev.y * ratio,
+      };
+    });
+  };
+
   const handleResetDefaults = () => {
     setWidth(String(DEFAULT_RULER.width));
     setHeight(String(DEFAULT_RULER.height));
     setMm(DEFAULT_RULER.mm);
     setInch(DEFAULT_RULER.inch);
+    resetZoom();
+  };
+
+  // Mouse wheel / trackpad pinch-zoom centered at cursor
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const onWheel = (e) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const cx = e.clientX - (rect.left + rect.width / 2);
+      const cy = e.clientY - (rect.top + rect.height / 2);
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      setView((prev) => {
+        const nextZoom = clampZoom(prev.zoom * factor);
+        const ratio = nextZoom / prev.zoom;
+        return {
+          zoom: nextZoom,
+          x: cx - (cx - prev.x) * ratio,
+          y: cy - (cy - prev.y) * ratio,
+        };
+      });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const startGestureFromPointers = () => {
+    const pts = Array.from(pointersRef.current.values());
+    const cur = viewRef.current;
+    if (pts.length === 1) {
+      gestureRef.current = {
+        mode: 'pan',
+        startX: pts[0].x,
+        startY: pts[0].y,
+        originX: cur.x,
+        originY: cur.y,
+      };
+    } else if (pts.length >= 2 && stageRef.current) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      const mx = (pts[0].x + pts[1].x) / 2 - (rect.left + rect.width / 2);
+      const my = (pts[0].y + pts[1].y) / 2 - (rect.top + rect.height / 2);
+      gestureRef.current = {
+        mode: 'pinch',
+        d0: Math.max(10, Math.hypot(dx, dy)),
+        mx0: mx,
+        my0: my,
+        startZoom: cur.zoom,
+        originX: cur.x,
+        originY: cur.y,
+      };
+    } else {
+      gestureRef.current = null;
+    }
+  };
+
+  const handlePointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    startGestureFromPointers();
+  };
+
+  const handlePointerMove = (e) => {
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = gestureRef.current;
+    if (!g) return;
+
+    const pts = Array.from(pointersRef.current.values());
+    if (g.mode === 'pan' && pts.length === 1) {
+      setView((prev) => ({
+        ...prev,
+        x: g.originX + (pts[0].x - g.startX),
+        y: g.originY + (pts[0].y - g.startY),
+      }));
+    } else if (g.mode === 'pinch' && pts.length >= 2 && stageRef.current) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const d1 = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const mx1 = (pts[0].x + pts[1].x) / 2 - (rect.left + rect.width / 2);
+      const my1 = (pts[0].y + pts[1].y) / 2 - (rect.top + rect.height / 2);
+      const nextZoom = clampZoom(g.startZoom * (d1 / g.d0));
+      const ratio = nextZoom / g.startZoom;
+      setView({
+        zoom: nextZoom,
+        x: mx1 - (g.mx0 - g.originX) * ratio,
+        y: my1 - (g.my0 - g.originY) * ratio,
+      });
+    }
+  };
+
+  const handlePointerUpOrCancel = (e) => {
+    pointersRef.current.delete(e.pointerId);
+    startGestureFromPointers();
   };
 
   return (
@@ -98,52 +219,104 @@ const RulerGeneratorTool = () => {
                 <span className="tab-icon">📏</span> Live Laser Cut &amp; Engrave Layout
               </span>
             </div>
+
+            <div className="tool-tab-extras ruler-zoom-controls">
+              <div className="ruler-zoom-group" role="group" aria-label="Zoom controls">
+                <button
+                  type="button"
+                  className="ruler-zoom-btn"
+                  onClick={() => zoomBy(1 / 1.25)}
+                  disabled={view.zoom <= MIN_ZOOM + 0.01}
+                  aria-label="Zoom out"
+                  title="Zoom out"
+                >
+                  −
+                </button>
+                <span className="ruler-zoom-badge">{Math.round(view.zoom * 100)}%</span>
+                <button
+                  type="button"
+                  className="ruler-zoom-btn"
+                  onClick={() => zoomBy(1.25)}
+                  disabled={view.zoom >= MAX_ZOOM - 0.01}
+                  aria-label="Zoom in"
+                  title="Zoom in"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                className="tool-reset-view-btn"
+                onClick={resetZoom}
+                title="Reset zoom and position"
+              >
+                <span className="btn-icon">↺</span> Reset
+              </button>
+            </div>
           </div>
 
-          <div className="tool-stage tool-stage-light">
-            <svg
-              className="tool-2d-svg"
-              viewBox={`${-pad} ${-pad} ${ruler.width + pad * 2} ${ruler.height + pad * 2}`}
-              preserveAspectRatio="xMidYMid meet"
-              role="img"
-              aria-label="Ruler preview"
+          <div
+            ref={stageRef}
+            className="tool-stage tool-stage-light ruler-pan-viewport"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUpOrCancel}
+            onPointerCancel={handlePointerUpOrCancel}
+            onDoubleClick={resetZoom}
+          >
+            <div
+              className="ruler-zoom-layer"
+              style={{
+                transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
+              }}
             >
-              <rect
-                x="0"
-                y="0"
-                width={ruler.width}
-                height={ruler.height}
-                fill="#ffffff"
-                stroke="#e11d48"
-                strokeWidth={Math.max(0.6, ruler.width / 650)}
-                rx="2"
-              />
-              {ruler.lines.map((l, i) => (
-                <line
-                  key={i}
-                  x1={l.x1}
-                  y1={l.y1}
-                  x2={l.x2}
-                  y2={l.y2}
-                  stroke="#0f172a"
-                  strokeWidth={Math.max(0.4, ruler.width / 850)}
+              <svg
+                className="tool-2d-svg"
+                viewBox={`${-pad} ${-pad} ${ruler.width + pad * 2} ${ruler.height + pad * 2}`}
+                preserveAspectRatio="xMidYMid meet"
+                role="img"
+                aria-label="Ruler preview"
+              >
+                <rect
+                  x="0"
+                  y="0"
+                  width={ruler.width}
+                  height={ruler.height}
+                  fill="#ffffff"
+                  stroke="#e11d48"
+                  strokeWidth={Math.max(0.6, ruler.width / 650)}
+                  rx="2"
                 />
-              ))}
-              {ruler.texts.map((t, i) => (
-                <text
-                  key={i}
-                  x={t.x}
-                  y={t.y}
-                  fontSize={t.size}
-                  textAnchor={t.anchor}
-                  fontWeight="700"
-                  fontFamily="Poppins, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
-                  fill="#0f172a"
-                >
-                  {t.text}
-                </text>
-              ))}
-            </svg>
+                {ruler.lines.map((l, i) => (
+                  <line
+                    key={i}
+                    x1={l.x1}
+                    y1={l.y1}
+                    x2={l.x2}
+                    y2={l.y2}
+                    stroke="#0f172a"
+                    strokeWidth={Math.max(0.4, ruler.width / 850)}
+                  />
+                ))}
+                {ruler.texts.map((t, i) => (
+                  <text
+                    key={i}
+                    x={t.x}
+                    y={t.y}
+                    fontSize={t.size}
+                    textAnchor={t.anchor}
+                    fontWeight="700"
+                    fontFamily="Poppins, -apple-system, BlinkMacSystemFont, Arial, sans-serif"
+                    fill="#0f172a"
+                  >
+                    {t.text}
+                  </text>
+                ))}
+              </svg>
+            </div>
+            <div className="tool-stage-hint">
+              <span className="touch-icon">🔍</span> Pinch / Scroll to zoom · Drag to pan
+            </div>
           </div>
         </section>
       </div>
