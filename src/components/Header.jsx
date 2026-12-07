@@ -1,24 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { TOOLS } from '../tools/toolsList';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCategories } from '../redux/categorySlice';
 import { fetchSubcategories } from '../redux/subcategorySlice';
 import { useSidebar } from '../contexts/SidebarContext';
+import { logoutUser } from '../redux/authSlice';
 import SearchAutocomplete from './SearchAutocomplete';
 
 const Header = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { mobileMenuOpen, setMobileMenuOpen, openMobileMenu } = useSidebar();
 
   const { categories } = useSelector((state) => state.category);
   const { subcategories } = useSelector((state) => state.subcategory);
+  const { user } = useSelector((state) => state.auth);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [mobileExpandedCatId, setMobileExpandedCatId] = useState(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Load categories and subcategories if not loaded
   useEffect(() => {
@@ -45,6 +49,9 @@ const Header = () => {
       if (!e.target.closest('.nav-item-wrapper')) {
         setActiveDropdownId(null);
       }
+      if (!e.target.closest('.header-user-wrap')) {
+        setUserMenuOpen(false);
+      }
     };
     document.addEventListener('click', handleOutsideClick);
     return () => document.removeEventListener('click', handleOutsideClick);
@@ -53,6 +60,7 @@ const Header = () => {
   // Close dropdown and drawer on route change
   useEffect(() => {
     setActiveDropdownId(null);
+    setUserMenuOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname, location.search, setMobileMenuOpen]);
 
@@ -154,6 +162,60 @@ const Header = () => {
               Tools
             </Link>
           </div>
+          <div className="drawer-nav-item">
+            <Link
+              to="/photo-cad"
+              className="drawer-nav-link"
+              onClick={closeMobileMenu}
+            >
+              PhotoCAD
+            </Link>
+          </div>
+
+          <div className="drawer-account-box">
+            {user ? (
+              <div className="drawer-account-logged">
+                <div className="drawer-account-meta">
+                  <span className="header-user-avatar">
+                    {(user.name || 'U').charAt(0).toUpperCase()}
+                  </span>
+                  <div className="drawer-account-info">
+                    <strong>{user.name}</strong>
+                    <span>{user.email}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="drawer-account-signout"
+                  onClick={() => {
+                    dispatch(logoutUser());
+                    closeMobileMenu();
+                  }}
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="drawer-account-actions">
+                <Link
+                  to="/login"
+                  state={{ from: location.pathname }}
+                  className="drawer-auth-btn primary"
+                  onClick={closeMobileMenu}
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  state={{ from: location.pathname }}
+                  className="drawer-auth-btn"
+                  onClick={closeMobileMenu}
+                >
+                  Register
+                </Link>
+              </div>
+            )}
+          </div>
 
           <div className="drawer-section-title">Categories</div>
 
@@ -253,6 +315,79 @@ const Header = () => {
             <Link to="/products" className="header-cta-btn">
               Explore All
             </Link>
+
+            <div className="header-user-wrap">
+              {user ? (
+                <>
+                  <button
+                    type="button"
+                    className="header-user-btn is-logged-in"
+                    onClick={() => setUserMenuOpen((prev) => !prev)}
+                    aria-expanded={userMenuOpen}
+                    aria-label="User account menu"
+                  >
+                    <span className="header-user-avatar">
+                      {(user.name || 'U').charAt(0).toUpperCase()}
+                    </span>
+                    <span className="header-user-name">
+                      {(user.name || 'Account').split(' ')[0]}
+                    </span>
+                  </button>
+
+                  {userMenuOpen && (
+                    <div className="header-user-dropdown" role="menu">
+                      <div className="header-user-dropdown-head">
+                        <strong>{user.name}</strong>
+                        <span>{user.email}</span>
+                      </div>
+                      <Link
+                        to="/photo-cad"
+                        className="header-user-dropdown-item"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        PhotoCAD Converter
+                      </Link>
+                      <button
+                        type="button"
+                        className="header-user-dropdown-item danger"
+                        onClick={() => {
+                          dispatch(logoutUser());
+                          setUserMenuOpen(false);
+                        }}
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="header-user-btn"
+                  onClick={() =>
+                    navigate('/login', { state: { from: location.pathname } })
+                  }
+                  aria-label="Sign in or create account"
+                  title="Sign in / Register"
+                >
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span className="header-user-label">Sign in</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -352,6 +487,15 @@ const Header = () => {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="nav-item-wrapper">
+            <Link
+              to="/photo-cad"
+              className={`nav-link ${location.pathname === '/photo-cad' ? 'active' : ''}`}
+            >
+              PhotoCAD
+            </Link>
           </div>
 
           {/* Dynamic Categories from API with Dropdown using Slug URLs */}

@@ -12,6 +12,22 @@ const axiosInstance = axios.create({
   timeout: 15000,
 });
 
+// Attach JWT Bearer token automatically when logged in
+axiosInstance.interceptors.request.use(
+  (config) => {
+    try {
+      const token = localStorage.getItem('axis_auth_token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch (e) {
+      // ignore storage errors
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 // Response interceptor for unified response handling
 axiosInstance.interceptors.response.use(
   (response) => {

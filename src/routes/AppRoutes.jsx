@@ -7,6 +7,9 @@ import CategoryDetailsPage from '../pages/CategoryDetailsPage';
 import ProductDetails from '../pages/ProductDetails';
 import NotFound from '../pages/NotFound';
 import ToolsPage from '../pages/ToolsPage';
+import PhotoCAD from '../pages/PhotoCAD';
+import LoginPage from '../pages/LoginPage';
+import RegisterPage from '../pages/RegisterPage';
 import BoxGeneratorTool from '../components/tools/BoxGeneratorTool';
 import RulerGeneratorTool from '../components/tools/RulerGeneratorTool';
 
@@ -14,6 +17,8 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route path="/products" element={<ProductsPage />} />
       <Route path="/categories" element={<CategoriesPage />} />
 
@@ -22,6 +27,7 @@ const AppRoutes = () => {
       <Route path="/tools/laser-cut-box-generator" element={<BoxGeneratorTool key="box" />} />
       <Route path="/tools/laser-cut-box-generator-with-lid" element={<BoxGeneratorTool key="lid" withLid />} />
       <Route path="/tools/ruler-generator" element={<RulerGeneratorTool />} />
+      <Route path="/photo-cad" element={<PhotoCAD />} />
 
       {/* Category and Subcategory clean Slug Routes */}
       <Route path="/category/:categorySlug" element={<CategoryDetailsPage />} />

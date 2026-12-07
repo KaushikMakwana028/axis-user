@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ToolShell from './ToolShell';
-import { NumberField, CheckField, DownloadButtons } from './ToolFields';
+import {
+  NumberField,
+  CheckField,
+  DownloadButtons,
+  UnitSwitcher,
+  UNIT_OPTIONS,
+  convertUnitString,
+  toMm,
+  fromMm,
+} from './ToolFields';
 import { buildRuler, DEFAULT_RULER } from '../../tools/rulerGeometry';
 import { polylinesToSvg, polylinesToDxf, downloadText } from '../../tools/exporters';
 
@@ -9,6 +18,7 @@ const MAX_ZOOM = 8;
 const clampZoom = (z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
 const RulerGeneratorTool = () => {
+  const [unit, setUnit] = useState('mm');
   const [width, setWidth] = useState(String(DEFAULT_RULER.width));
   const [height, setHeight] = useState(String(DEFAULT_RULER.height));
   const [mm, setMm] = useState(DEFAULT_RULER.mm);
@@ -21,9 +31,30 @@ const RulerGeneratorTool = () => {
   const pointersRef = useRef(new Map());
   const gestureRef = useRef(null);
 
-  const ruler = useMemo(() => buildRuler({ width, height, mm, inch }), [width, height, mm, inch]);
+  const handleUnitChange = (nextUnit) => {
+    if (nextUnit === unit) return;
+    setWidth((prev) => convertUnitString(prev, unit, nextUnit));
+    setHeight((prev) => convertUnitString(prev, unit, nextUnit));
+    setUnit(nextUnit);
+  };
+
+  const ruler = useMemo(
+    () =>
+      buildRuler({
+        width: toMm(width, unit),
+        height: toMm(height, unit),
+        mm,
+        inch,
+      }),
+    [width, height, mm, inch, unit]
+  );
+
+  const unitMeta = UNIT_OPTIONS[unit] || UNIT_OPTIONS.mm;
+  const minW = parseFloat(fromMm(40, unit));
+  const minH = parseFloat(fromMm(15, unit));
+
   const extra = { lines: ruler.lines, texts: ruler.texts, rect: { w: ruler.width, h: ruler.height } };
-  const name = `laser-cut-ruler-${ruler.width}x${ruler.height}mm`;
+  const name = `laser-cut-ruler-${fromMm(ruler.width, unit)}x${fromMm(ruler.height, unit)}${unit}`;
 
   const exportSvg = () =>
     downloadText(polylinesToSvg([], ruler.width, ruler.height, extra), `${name}.svg`, 'image/svg+xml');
@@ -47,8 +78,8 @@ const RulerGeneratorTool = () => {
   };
 
   const handleResetDefaults = () => {
-    setWidth(String(DEFAULT_RULER.width));
-    setHeight(String(DEFAULT_RULER.height));
+    setWidth(fromMm(DEFAULT_RULER.width, unit));
+    setHeight(fromMm(DEFAULT_RULER.height, unit));
     setMm(DEFAULT_RULER.mm);
     setInch(DEFAULT_RULER.inch);
     resetZoom();
@@ -173,11 +204,29 @@ const RulerGeneratorTool = () => {
             </button>
           </div>
 
+          <UnitSwitcher unit={unit} onChange={handleUnitChange} />
+
           <div className="tool-dimensions-section">
             <div className="tool-section-label">Dimensions</div>
             <div className="tool-params-grid">
-              <NumberField id="rw" label="Total Length" value={width} onChange={setWidth} min={40} />
-              <NumberField id="rh" label="Ruler Height" value={height} onChange={setHeight} min={15} />
+              <NumberField
+                id="rw"
+                label="Total Length"
+                value={width}
+                onChange={setWidth}
+                unit={unit}
+                min={minW}
+                step={unitMeta.step}
+              />
+              <NumberField
+                id="rh"
+                label="Ruler Height"
+                value={height}
+                onChange={setHeight}
+                unit={unit}
+                min={minH}
+                step={unitMeta.step}
+              />
             </div>
           </div>
 
@@ -192,15 +241,17 @@ const RulerGeneratorTool = () => {
           <div className="tool-meta">
             <div className="tool-meta-card">
               <span className="meta-label">Units</span>
-              <strong className="meta-val">mm &amp; Inch</strong>
+              <strong className="meta-val">{unit === 'in' ? 'inches' : unit}</strong>
             </div>
             <div className="tool-meta-card">
               <span className="meta-label">Metric Scale</span>
               <strong className="meta-val">{Math.floor((ruler.width - 18) / 10)} cm</strong>
             </div>
             <div className="tool-meta-card">
-              <span className="meta-label">Format</span>
-              <strong className="meta-val">Engrave &amp; Cut</strong>
+              <span className="meta-label">Size</span>
+              <strong className="meta-val">
+                {fromMm(ruler.width, unit)} × {fromMm(ruler.height, unit)} {unit}
+              </strong>
             </div>
           </div>
 

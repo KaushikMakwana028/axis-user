@@ -3,6 +3,7 @@ import categoryReducer from './categorySlice';
 import subcategoryReducer from './subcategorySlice';
 import productReducer from './productSlice';
 import fileTypeReducer from './fileTypeSlice';
+import authReducer from './authSlice';
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     subcategory: subcategoryReducer,
     product: productReducer,
     fileType: fileTypeReducer,
+    auth: authReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

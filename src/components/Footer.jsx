@@ -7,7 +7,7 @@ const Footer = () => {
   const { categories } = useSelector((state) => state.category);
   const { fileTypes } = useSelector((state) => state.fileType);
 
-  const isHome = location.pathname === '/';
+  const isHome = location.pathname === '/' || location.pathname === '/photo-cad';
 
   return (
     <footer className={`footer ${!isHome ? 'mobile-hidden-footer' : ''}`}>
@@ -38,6 +38,7 @@ const Footer = () => {
               <li><Link to="/">Home</Link></li>
               <li><Link to="/products">All Designs</Link></li>
               <li><Link to="/categories">Categories</Link></li>
+              <li><Link to="/photo-cad">PhotoCAD</Link></li>
             </ul>
           </div>
 

@@ -2,11 +2,21 @@ import React, { useMemo, useState } from 'react';
 import ToolShell from './ToolShell';
 import Box3DViewer from './Box3DViewer';
 import MaterialColorPicker, { MATERIAL_SWATCHES } from './MaterialColorPicker';
-import { NumberField, DownloadButtons } from './ToolFields';
+import {
+  NumberField,
+  DownloadButtons,
+  UnitSwitcher,
+  UNIT_OPTIONS,
+  convertUnitString,
+  toMm,
+  fromMm,
+  trimUnitNumber,
+} from './ToolFields';
 import { buildBox, layoutPanels, layoutPolylines, DEFAULT_BOX } from '../../tools/boxGeometry';
 import { polylinesToSvg, polylinesToDxf, downloadText } from '../../tools/exporters';
 
 const BoxGeneratorTool = ({ withLid = false }) => {
+  const [unit, setUnit] = useState('mm');
   const [form, setForm] = useState({
     width: String(DEFAULT_BOX.width),
     height: String(DEFAULT_BOX.height),
@@ -22,13 +32,45 @@ const BoxGeneratorTool = ({ withLid = false }) => {
 
   const set = (key) => (val) => setForm((f) => ({ ...f, [key]: val }));
 
-  const box = useMemo(() => buildBox(form, withLid), [form, withLid]);
+  const handleUnitChange = (nextUnit) => {
+    if (nextUnit === unit) return;
+    setForm((prev) => ({
+      width: convertUnitString(prev.width, unit, nextUnit),
+      height: convertUnitString(prev.height, unit, nextUnit),
+      depth: convertUnitString(prev.depth, unit, nextUnit),
+      thickness: convertUnitString(prev.thickness, unit, nextUnit),
+      tab: convertUnitString(prev.tab, unit, nextUnit),
+    }));
+    setUnit(nextUnit);
+  };
+
+  const formInMm = useMemo(
+    () => ({
+      width: toMm(form.width, unit),
+      height: toMm(form.height, unit),
+      depth: toMm(form.depth, unit),
+      thickness: toMm(form.thickness, unit),
+      tab: toMm(form.tab, unit),
+    }),
+    [form, unit]
+  );
+
+  const box = useMemo(() => buildBox(formInMm, withLid), [formInMm, withLid]);
   const layout = useMemo(() => layoutPanels(box.panels), [box]);
   const polylines = useMemo(() => layoutPolylines(layout), [layout]);
   const { dims } = box;
 
+  const unitMeta = UNIT_OPTIONS[unit] || UNIT_OPTIONS.mm;
+  const dimStep = unitMeta.step;
+  const thickStep = unitMeta.thicknessStep;
+  const minDim = parseFloat(fromMm(20, unit));
+  const minThick = parseFloat(fromMm(0.5, unit));
+  const maxThick = parseFloat(fromMm(20, unit));
+  const minTab = parseFloat(fromMm(5, unit));
+  const maxTab = parseFloat(fromMm(60, unit));
+
   const baseName = withLid ? 'laser-cut-box-with-lid' : 'laser-cut-box';
-  const stamp = `${dims.width}x${dims.height}x${dims.depth}-t${dims.thickness}mm`;
+  const stamp = `${fromMm(dims.width, unit)}x${fromMm(dims.height, unit)}x${fromMm(dims.depth, unit)}-t${fromMm(dims.thickness, unit)}${unit}`;
 
   const exportSvg = () =>
     downloadText(
@@ -46,11 +88,11 @@ const BoxGeneratorTool = ({ withLid = false }) => {
 
   const handleResetDefaults = () => {
     setForm({
-      width: String(DEFAULT_BOX.width),
-      height: String(DEFAULT_BOX.height),
-      depth: String(DEFAULT_BOX.depth),
-      thickness: String(DEFAULT_BOX.thickness),
-      tab: String(DEFAULT_BOX.tab),
+      width: fromMm(DEFAULT_BOX.width, unit),
+      height: fromMm(DEFAULT_BOX.height, unit),
+      depth: fromMm(DEFAULT_BOX.depth, unit),
+      thickness: fromMm(DEFAULT_BOX.thickness, unit),
+      tab: fromMm(DEFAULT_BOX.tab, unit),
     });
     setColor(MATERIAL_SWATCHES[0].hex);
     setPickerOpen(false);
@@ -58,6 +100,11 @@ const BoxGeneratorTool = ({ withLid = false }) => {
     setView('3d');
     setResetKey((k) => k + 1);
   };
+
+  const tabDisplay = trimUnitNumber(
+    Number.isFinite(parseFloat(form.tab)) ? parseFloat(form.tab) : minTab,
+    unitMeta.decimals
+  );
 
   return (
     <ToolShell title={title} subtitle={subtitle} crumb={withLid ? 'Box Generator With Lid' : 'Box Generator'}>
@@ -79,13 +126,15 @@ const BoxGeneratorTool = ({ withLid = false }) => {
             </button>
           </div>
 
+          <UnitSwitcher unit={unit} onChange={handleUnitChange} />
+
           {/* 3 Box Dimensions (W, H, D) in compact responsive grid */}
           <div className="tool-dimensions-section">
             <div className="tool-section-label">Dimensions (Outer)</div>
             <div className="tool-dimensions-grid">
-              <NumberField id="bw" label="Width (W)" value={form.width} onChange={set('width')} min={20} />
-              <NumberField id="bh" label="Height (H)" value={form.height} onChange={set('height')} min={20} />
-              <NumberField id="bd" label="Depth (D)" value={form.depth} onChange={set('depth')} min={20} />
+              <NumberField id="bw" label="Width (W)" value={form.width} onChange={set('width')} unit={unit} min={minDim} step={dimStep} />
+              <NumberField id="bh" label="Height (H)" value={form.height} onChange={set('height')} unit={unit} min={minDim} step={dimStep} />
+              <NumberField id="bd" label="Depth (D)" value={form.depth} onChange={set('depth')} unit={unit} min={minDim} step={dimStep} />
             </div>
           </div>
 
@@ -98,24 +147,26 @@ const BoxGeneratorTool = ({ withLid = false }) => {
                 label="Thickness"
                 value={form.thickness}
                 onChange={set('thickness')}
-                min={0.5}
-                max={20}
-                step={0.1}
+                unit={unit}
+                min={minThick}
+                max={maxThick}
+                step={thickStep}
               />
-              <NumberField id="btab" label="Tab Size" value={form.tab} onChange={set('tab')} min={5} />
+              <NumberField id="btab" label="Tab Size" value={form.tab} onChange={set('tab')} unit={unit} min={minTab} step={dimStep} />
             </div>
 
             <div className="tool-slider-box">
               <div className="tool-slider-info">
                 <span>Tab Width Slider</span>
-                <strong className="slider-live-val">{Math.round(parseFloat(form.tab) || 5)} mm</strong>
+                <strong className="slider-live-val">{tabDisplay} {unit}</strong>
               </div>
               <input
                 className="tool-range"
                 type="range"
-                min={5}
-                max={60}
-                value={Math.min(60, Math.max(5, parseFloat(form.tab) || 5))}
+                min={minTab}
+                max={maxTab}
+                step={unit === 'mm' ? 1 : 0.05}
+                value={Math.min(maxTab, Math.max(minTab, parseFloat(form.tab) || minTab))}
                 onChange={(e) => set('tab')(e.target.value)}
                 aria-label="Tab size slider"
               />
@@ -126,7 +177,7 @@ const BoxGeneratorTool = ({ withLid = false }) => {
           <div className="tool-meta">
             <div className="tool-meta-card">
               <span className="meta-label">Units</span>
-              <strong className="meta-val">mm</strong>
+              <strong className="meta-val">{unit === 'in' ? 'inches' : unit}</strong>
             </div>
             <div className="tool-meta-card">
               <span className="meta-label">Parts</span>
@@ -134,7 +185,11 @@ const BoxGeneratorTool = ({ withLid = false }) => {
             </div>
             <div className="tool-meta-card">
               <span className="meta-label">Cut Sheet</span>
-              <strong className="meta-val">{Math.ceil(layout.width)} × {Math.ceil(layout.height)} mm</strong>
+              <strong className="meta-val">
+                {unit === 'mm'
+                  ? `${Math.ceil(layout.width)} × ${Math.ceil(layout.height)} mm`
+                  : `${fromMm(layout.width, unit)} × ${fromMm(layout.height, unit)} ${unit}`}
+              </strong>
             </div>
           </div>
 
