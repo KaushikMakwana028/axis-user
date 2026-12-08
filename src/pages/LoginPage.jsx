@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
+import AuthScreenShell from '../components/AuthScreenShell';
 import { clearAuthError, loginUser } from '../redux/authSlice';
+import { showError, showToast } from '../utils/alerts';
 
 const LoginPage = () => {
   const dispatch = useDispatch();
@@ -27,7 +27,14 @@ const LoginPage = () => {
   }, []);
 
   useEffect(() => {
+    if (error) {
+      showError(error, 'Sign In Failed');
+    }
+  }, [error]);
+
+  useEffect(() => {
     if (user) {
+      showToast('success', `Welcome back, ${user.name?.split(' ')[0] || 'Creator'}!`);
       navigate(redirectTo, { replace: true });
     }
   }, [user, navigate, redirectTo]);
@@ -38,85 +45,60 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="app-container">
-      <Header />
+    <AuthScreenShell
+      mode="login"
+      redirectTo={redirectTo}
+      title="Welcome back"
+      subtitle="Sign in with your AXIS email and password."
+    >
+      <form onSubmit={handleSubmit} className="axis-auth-form">
+        <div className="axis-auth-field">
+          <label htmlFor="login-email">Email Address</label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus
+          />
+        </div>
 
-      <main className="axis-auth-page">
-        <div className="axis-auth-shell">
-          <div className="axis-auth-card">
-            <div className="axis-auth-brand">
-              <span className="axis-auth-logo-mark">⚡</span>
-              <div>
-                <h1 className="axis-auth-title">Sign in to AXIS</h1>
-                <p className="axis-auth-sub">
-                  Access your account for PhotoCAD and design tools.
-                </p>
-              </div>
-            </div>
-
-            {error && (
-              <div className="axis-auth-error" role="alert">
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="axis-auth-form">
-              <div className="axis-auth-field">
-                <label htmlFor="login-email">Email Address</label>
-                <input
-                  id="login-email"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoFocus
-                />
-              </div>
-
-              <div className="axis-auth-field">
-                <label htmlFor="login-password">Password</label>
-                <div className="axis-auth-pass-wrap">
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="axis-auth-eye"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </div>
-
-              <button type="submit" className="axis-auth-submit" disabled={loading}>
-                {loading ? 'Signing in...' : 'Sign In'}
-              </button>
-            </form>
-
-            <p className="axis-auth-switch-note">
-              Don&apos;t have an account yet?{' '}
-              <Link
-                to="/register"
-                state={{ from: redirectTo }}
-                className="axis-auth-switch-link"
-              >
-                Create free account
-              </Link>
-            </p>
+        <div className="axis-auth-field">
+          <label htmlFor="login-password">Password</label>
+          <div className="axis-auth-pass-wrap">
+            <input
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="axis-auth-eye"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
           </div>
         </div>
-      </main>
 
-      <Footer />
-    </div>
+        <button type="submit" className="axis-auth-submit" disabled={loading}>
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+      </form>
+
+      <p className="axis-auth-switch-note">
+        Don&apos;t have an account yet?{' '}
+        <Link to="/register" state={{ from: redirectTo }} className="axis-auth-switch-link">
+          Create free account
+        </Link>
+      </p>
+    </AuthScreenShell>
   );
 };
 

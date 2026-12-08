@@ -181,8 +181,17 @@ const Header = () => {
                   </span>
                   <div className="drawer-account-info">
                     <strong>{user.name}</strong>
-                    <span>{user.email}</span>
+                    <span>{user.email} · {user.credits ?? 0} credits</span>
                   </div>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <Link
+                    to="/dashboard"
+                    className="drawer-auth-btn primary"
+                    onClick={closeMobileMenu}
+                  >
+                    Dashboard &amp; History
+                  </Link>
                 </div>
                 <button
                   type="button"
@@ -330,7 +339,7 @@ const Header = () => {
                       {(user.name || 'U').charAt(0).toUpperCase()}
                     </span>
                     <span className="header-user-name">
-                      {(user.name || 'Account').split(' ')[0]}
+                      {(user.name || 'Account').split(' ')[0]} · {user.credits ?? 0}⚡
                     </span>
                   </button>
 
@@ -338,14 +347,21 @@ const Header = () => {
                     <div className="header-user-dropdown" role="menu">
                       <div className="header-user-dropdown-head">
                         <strong>{user.name}</strong>
-                        <span>{user.email}</span>
+                        <span>{user.email} · {user.credits ?? 0} credits</span>
                       </div>
+                      <Link
+                        to="/dashboard"
+                        className="header-user-dropdown-item"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        Dashboard &amp; History
+                      </Link>
                       <Link
                         to="/photo-cad"
                         className="header-user-dropdown-item"
                         onClick={() => setUserMenuOpen(false)}
                       >
-                        PhotoCAD Converter
+                        PhotoCAD Plans
                       </Link>
                       <button
                         type="button"

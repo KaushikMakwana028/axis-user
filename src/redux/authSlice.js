@@ -109,6 +109,16 @@ const authSlice = createSlice({
       state.error = null;
       saveStoredAuth(null, null);
     },
+    setUserCredits: (state, action) => {
+      if (state.user && typeof action.payload === 'number') {
+        state.user = { ...state.user, credits: action.payload };
+        try {
+          localStorage.setItem(USER_KEY, JSON.stringify(state.user));
+        } catch (e) {
+          // ignore
+        }
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -157,6 +167,7 @@ export const {
   closeAuthModal,
   clearAuthError,
   logoutUser,
+  setUserCredits,
 } = authSlice.actions;
 
 export default authSlice.reducer;

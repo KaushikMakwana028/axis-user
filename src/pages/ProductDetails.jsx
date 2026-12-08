@@ -8,6 +8,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import { fetchProductDetail } from '../redux/productSlice';
 import productService from '../services/productService';
 import { formatFileSize, formatDate, formatExtension } from '../utils/formatters';
+import { showToast } from '../utils/alerts';
 
 const ProductDetails = () => {
   const { categorySlug, subcategorySlug, productSlug, id } = useParams();
@@ -18,7 +19,6 @@ const ProductDetails = () => {
 
   const { currentProduct, detailLoading } = useSelector((state) => state.product);
   const [relatedProducts, setRelatedProducts] = useState([]);
-  const [downloadSuccessMessage, setDownloadSuccessMessage] = useState('');
 
   // Fetch product detail on slug or id change
   useEffect(() => {
@@ -58,10 +58,7 @@ const ProductDetails = () => {
   }, [currentProduct]);
 
   const handleDownloadFeedback = (fileName) => {
-    setDownloadSuccessMessage(`Starting download for: ${fileName}`);
-    setTimeout(() => {
-      setDownloadSuccessMessage('');
-    }, 4000);
+    showToast('success', `Starting download: ${fileName}`);
   };
 
   const files = currentProduct?.files || [];
@@ -199,12 +196,6 @@ const ProductDetails = () => {
                     <h3>Available Download Files</h3>
                     <span className="downloads-count">{files.length} Available</span>
                   </div>
-
-                  {downloadSuccessMessage && (
-                    <div className="download-alert-success">
-                      ✓ {downloadSuccessMessage}
-                    </div>
-                  )}
 
                   {files.length > 0 ? (
                     <div className="files-list">

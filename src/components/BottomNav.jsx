@@ -7,6 +7,10 @@ const BottomNav = () => {
   const { mobileMenuOpen, openMobileMenu } = useSidebar();
   const path = location.pathname;
 
+  if (path === '/login' || path === '/register') {
+    return null;
+  }
+
   const isHomeActive = path === '/';
   const isDesignActive = path === '/products' || path.startsWith('/product/');
   const isCategoryActive = path.startsWith('/categor');

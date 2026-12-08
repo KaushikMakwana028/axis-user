@@ -3,7 +3,7 @@
 
 export const PRICING_CONFIG = {
   currencySymbol: '₹',
-  freeTrialCredits: 3,
+  freeTrialCredits: 0,
   yearlyBadgeText: '2 months free',
 
   // Card 1: Pay as you go (dropdown options inside card)

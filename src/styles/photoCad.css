@@ -1691,3 +1691,169 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   REAL PHOTOCAD API WORKBENCH + PARTICLE STAGE
+   ========================================================================== */
+.pc-stage-shell {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--pc-border);
+  background: #ffffff;
+  box-shadow: var(--pc-shadow-md);
+}
+
+.pc-stage-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+
+.pc-stage-pill {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.pc-stage-pill.ok {
+  background: rgba(5, 150, 105, 0.92);
+}
+
+.pc-stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff6b35;
+  animation: pcPulseDot 1.2s infinite ease-in-out;
+}
+
+@keyframes pcPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.pc-ai-panel {
+  margin-top: 16px;
+  background: #ffffff;
+  border: 1px solid var(--pc-border);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--pc-shadow-sm);
+}
+
+.pc-ai-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pc-credit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff1ec;
+  border: 1px solid #ffd4c2;
+  color: #e85a2a;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pc-ai-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.pc-ai-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--pc-text-dark);
+  cursor: pointer;
+}
+
+.pc-ai-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #ff6b35;
+}
+
+.pc-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pc-ai-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pc-format-chip {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--pc-border-strong);
+  background: #f8fafc;
+  color: var(--pc-text-dark);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pc-format-chip.active,
+.pc-format-chip:hover {
+  border-color: #ff6b35;
+  background: #fff1ec;
+  color: #e85a2a;
+}
+
+.pc-ai-alert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.pc-ai-alert.error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.pc-ai-alert.success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.pc-ai-alert.info {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}

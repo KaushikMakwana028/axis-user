@@ -8,6 +8,7 @@ import {
   closeAuthModal,
   clearAuthError,
 } from '../redux/authSlice';
+import { showError } from '../utils/alerts';
 
 const AuthModal = () => {
   const dispatch = useDispatch();
@@ -29,6 +30,12 @@ const AuthModal = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [authModalMode, dispatch]);
+
+  useEffect(() => {
+    if (authModalMode && error) {
+      showError(error, 'Authentication Error');
+    }
+  }, [authModalMode, error]);
 
   if (!authModalMode || typeof document === 'undefined') {
     return null;
@@ -104,12 +111,6 @@ const AuthModal = () => {
             Register
           </button>
         </div>
-
-        {error && (
-          <div className="axis-auth-error" role="alert">
-            <span>{error}</span>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="axis-auth-form">
           {isRegister && (
