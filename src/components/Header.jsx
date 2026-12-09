@@ -88,6 +88,15 @@ const Header = () => {
     );
   };
 
+  const currentPath = location.pathname;
+  const isHomeRoute = currentPath === '/';
+  const isProductsRoute = currentPath === '/products' || currentPath.startsWith('/product/');
+  const isCategoriesRoute = currentPath === '/categories';
+  const isPhotoCadRoute = currentPath === '/photo-cad';
+  const isConvertRoute = currentPath === '/convert' || currentPath === '/photo-cad/convert';
+  const isToolsRoute = currentPath.startsWith('/tools');
+  const isDashboardRoute = currentPath === '/dashboard';
+
   // Mobile Drawer rendered via Portal to avoid any clipping/backdrop-filter issues
   const mobileDrawerElement = typeof document !== 'undefined' ? (
     <>
@@ -110,11 +119,14 @@ const Header = () => {
             </div>
           </Link>
           <button
+            type="button"
             className="drawer-close"
             onClick={closeMobileMenu}
             aria-label="Close menu"
           >
-            ✕
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
@@ -132,46 +144,213 @@ const Header = () => {
           />
         </div>
 
-        <nav className="drawer-nav">
-          <div className="drawer-nav-item">
-            <Link to="/" className="drawer-nav-link" onClick={closeMobileMenu}>
-              Home
-            </Link>
-          </div>
-          <div className="drawer-nav-item">
-            <Link
-              to="/products"
-              className="drawer-nav-link"
-              onClick={closeMobileMenu}
-            >
-              All Designs
-            </Link>
-          </div>
-          <div className="drawer-nav-item">
-            <Link
-              to="/categories"
-              className="drawer-nav-link"
-              onClick={closeMobileMenu}
-            >
-              Categories Directory
-            </Link>
-          </div>
+        <nav className="drawer-nav" aria-label="Mobile sections">
+          <div className="drawer-section-title">Explore</div>
 
-          <div className="drawer-nav-item">
-            <Link to="/tools" className="drawer-nav-link" onClick={closeMobileMenu}>
-              Tools
-            </Link>
-          </div>
-          <div className="drawer-nav-item">
+          <Link
+            to="/"
+            className={`drawer-nav-link ${isHomeRoute ? 'active' : ''}`}
+            onClick={closeMobileMenu}
+          >
+            <span className="drawer-nav-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z" />
+              </svg>
+            </span>
+            <span>Home</span>
+          </Link>
+
+          <Link
+            to="/products"
+            className={`drawer-nav-link ${isProductsRoute ? 'active' : ''}`}
+            onClick={closeMobileMenu}
+          >
+            <span className="drawer-nav-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
+            </span>
+            <span>All Designs</span>
+          </Link>
+
+          <Link
+            to="/categories"
+            className={`drawer-nav-link ${isCategoriesRoute ? 'active' : ''}`}
+            onClick={closeMobileMenu}
+          >
+            <span className="drawer-nav-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <span>Categories Directory</span>
+          </Link>
+
+          <div className="drawer-section-title">Studio &amp; Tools</div>
+
+          <Link
+            to="/photo-cad"
+            className={`drawer-nav-link ${isPhotoCadRoute ? 'active' : ''}`}
+            onClick={closeMobileMenu}
+          >
+            <span className="drawer-nav-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5L12 3z" />
+                <path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z" />
+              </svg>
+            </span>
+            <span>PhotoCAD</span>
+            <span className="drawer-nav-badge">AI</span>
+          </Link>
+
+          <Link
+            to="/convert"
+            className={`drawer-nav-link ${isConvertRoute ? 'active' : ''}`}
+            onClick={closeMobileMenu}
+          >
+            <span className="drawer-nav-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="M21 15l-5-5L5 21" />
+              </svg>
+            </span>
+            <span>Photo Converter</span>
+          </Link>
+
+          <Link
+            to="/tools"
+            className={`drawer-nav-link ${isToolsRoute ? 'active' : ''}`}
+            onClick={closeMobileMenu}
+          >
+            <span className="drawer-nav-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </span>
+            <span>CAD Tools</span>
+          </Link>
+
+          {user && (
             <Link
-              to="/photo-cad"
-              className="drawer-nav-link"
+              to="/dashboard"
+              className={`drawer-nav-link ${isDashboardRoute ? 'active' : ''}`}
               onClick={closeMobileMenu}
             >
-              PhotoCAD
+              <span className="drawer-nav-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="8" height="9" rx="2" />
+                  <rect x="13" y="3" width="8" height="5" rx="2" />
+                  <rect x="13" y="10" width="8" height="11" rx="2" />
+                  <rect x="3" y="14" width="8" height="7" rx="2" />
+                </svg>
+              </span>
+              <span>Dashboard</span>
+              <span className="drawer-nav-badge">{user.credits ?? 0} cr</span>
             </Link>
-          </div>
+          )}
 
+          {categories.length > 0 && (
+            <>
+              <div className="drawer-section-title">
+                <span>Categories</span>
+                <span className="drawer-section-count">{categories.length}</span>
+              </div>
+
+              <div className="drawer-cat-list">
+                {categories.map((cat) => {
+                  const subs = getSubcategoriesForCategory(cat.id);
+                  const hasSubmenu = subs.length > 0;
+                  const isExpanded = mobileExpandedCatId === cat.id;
+                  const categorySlugOrId = cat.slug || cat.id;
+                  const isCatActive = currentPath.startsWith(`/category/${categorySlugOrId}`);
+
+                  return (
+                    <div className={`drawer-cat-item ${isExpanded ? 'expanded' : ''}`} key={cat.id}>
+                      <div className="drawer-nav-link-row">
+                        <Link
+                          to={`/category/${categorySlugOrId}`}
+                          className={`drawer-cat-link ${isCatActive ? 'active' : ''}`}
+                          onClick={closeMobileMenu}
+                        >
+                          <span className="drawer-cat-ico">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                          </span>
+                          <span className="drawer-cat-name">{cat.name}</span>
+                          {hasSubmenu && (
+                            <span className="drawer-cat-count">{subs.length}</span>
+                          )}
+                        </Link>
+                        {hasSubmenu && (
+                          <button
+                            type="button"
+                            className="drawer-expand-btn"
+                            onClick={() =>
+                              setMobileExpandedCatId(isExpanded ? null : cat.id)
+                            }
+                            aria-label={`Toggle ${cat.name} subcategories`}
+                            aria-expanded={isExpanded}
+                          >
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className={`drawer-caret ${isExpanded ? 'rotated' : ''}`}
+                            >
+                              <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+
+                      {hasSubmenu && isExpanded && (
+                        <div className="drawer-submenu">
+                          <Link
+                            to={`/category/${categorySlugOrId}`}
+                            className="drawer-sublink view-all-sublink"
+                            onClick={closeMobileMenu}
+                          >
+                            All in {cat.name} →
+                          </Link>
+                          {subs.map((sub) => {
+                            const subSlugOrId = sub.slug || sub.id;
+                            const isSubActive = currentPath === `/category/${categorySlugOrId}/${subSlugOrId}`;
+                            return (
+                              <Link
+                                key={sub.id}
+                                to={`/category/${categorySlugOrId}/${subSlugOrId}`}
+                                className={`drawer-sublink ${isSubActive ? 'active' : ''}`}
+                                onClick={closeMobileMenu}
+                              >
+                                {sub.name}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </nav>
+
+        <div className="drawer-footer">
           <div className="drawer-account-box">
             {user ? (
               <div className="drawer-account-logged">
@@ -181,112 +360,58 @@ const Header = () => {
                   </span>
                   <div className="drawer-account-info">
                     <strong>{user.name}</strong>
-                    <span>{user.email} · {user.credits ?? 0} credits</span>
+                    <span>{user.email}</span>
                   </div>
+                  <span className="drawer-credit-chip">⚡ {user.credits ?? 0}</span>
                 </div>
-                <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                <div className="drawer-account-btns">
                   <Link
                     to="/dashboard"
                     className="drawer-auth-btn primary"
                     onClick={closeMobileMenu}
                   >
-                    Dashboard &amp; History
+                    Dashboard
                   </Link>
+                  <button
+                    type="button"
+                    className="drawer-account-signout"
+                    onClick={() => {
+                      dispatch(logoutUser());
+                      closeMobileMenu();
+                    }}
+                  >
+                    Sign Out
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="drawer-account-signout"
-                  onClick={() => {
-                    dispatch(logoutUser());
-                    closeMobileMenu();
-                  }}
-                >
-                  Sign Out
-                </button>
               </div>
             ) : (
-              <div className="drawer-account-actions">
-                <Link
-                  to="/login"
-                  state={{ from: location.pathname }}
-                  className="drawer-auth-btn primary"
-                  onClick={closeMobileMenu}
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  state={{ from: location.pathname }}
-                  className="drawer-auth-btn"
-                  onClick={closeMobileMenu}
-                >
-                  Register
-                </Link>
+              <div className="drawer-guest-card">
+                <div className="drawer-guest-copy">
+                  <strong>AXIS Creator Account</strong>
+                  <span>Convert photos &amp; track credits</span>
+                </div>
+                <div className="drawer-account-actions">
+                  <Link
+                    to="/login"
+                    state={{ from: location.pathname }}
+                    className="drawer-auth-btn primary"
+                    onClick={closeMobileMenu}
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    state={{ from: location.pathname }}
+                    className="drawer-auth-btn"
+                    onClick={closeMobileMenu}
+                  >
+                    Register
+                  </Link>
+                </div>
               </div>
             )}
           </div>
-
-          <div className="drawer-section-title">Categories</div>
-
-          {categories.map((cat) => {
-            const subs = getSubcategoriesForCategory(cat.id);
-            const hasSubmenu = subs.length > 0;
-            const isExpanded = mobileExpandedCatId === cat.id;
-            const categorySlugOrId = cat.slug || cat.id;
-
-            return (
-              <div className="drawer-nav-item" key={cat.id}>
-                <div className="drawer-nav-link-row">
-                  <Link
-                    to={`/category/${categorySlugOrId}`}
-                    className="drawer-nav-link"
-                    onClick={closeMobileMenu}
-                  >
-                    {cat.name}
-                  </Link>
-                  {hasSubmenu && (
-                    <button
-                      className="drawer-expand-btn"
-                      onClick={() =>
-                        setMobileExpandedCatId(isExpanded ? null : cat.id)
-                      }
-                      aria-label="Toggle subcategories"
-                    >
-                      <span className={`drawer-caret ${isExpanded ? 'rotated' : ''}`}>
-                        ▾
-                      </span>
-                    </button>
-                  )}
-                </div>
-
-                {hasSubmenu && isExpanded && (
-                  <div className="drawer-submenu">
-                    <Link
-                      to={`/category/${categorySlugOrId}`}
-                      className="drawer-sublink view-all-sublink"
-                      onClick={closeMobileMenu}
-                    >
-                      All in {cat.name} →
-                    </Link>
-                    {subs.map((sub) => {
-                      const subSlugOrId = sub.slug || sub.id;
-                      return (
-                        <Link
-                          key={sub.id}
-                          to={`/category/${categorySlugOrId}/${subSlugOrId}`}
-                          className="drawer-sublink"
-                          onClick={closeMobileMenu}
-                        >
-                          {sub.name}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
+        </div>
       </aside>
     </>
   ) : null;

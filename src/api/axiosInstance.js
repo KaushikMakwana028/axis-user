@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost/kaushik/axis/api';
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'https://axis.moneymitraa.com/admin/api';
 // LOCAL :- http://localhost/kaushik/axis/api
 // LIVE :- https://axis.moneymitraa.com/admin/api
 const axiosInstance = axios.create({
